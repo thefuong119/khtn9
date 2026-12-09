@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ÔN TẬP CUỐI KỲ I - KHOA HỌC TỰ NHIÊN 9 (KNTT)</title>
+    <title>ÔN TẬP CUỐI KỲ I - KHOA HỌC TỰ NHIÊN 9</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Be Vietnam Pro & JetBrains Mono -->
@@ -124,7 +124,7 @@
                 </div>
             </div>
 
-            <!-- Role Switcher & Stats -->
+            <!-- Role Switcher & Sound Toggle -->
             <div class="flex items-center gap-2 sm:gap-3">
                 <button id="btnSoundToggle" onclick="toggleSound()" title="Bật/Tắt âm thanh phản hồi"
                     class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs sm:text-sm text-cyan-200 transition cursor-pointer">
@@ -191,7 +191,7 @@
                     <i data-lucide="edit-3" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h3 class="font-bold text-amber-900 text-sm sm:text-base">Chế độ Quản trị Giáo viên (Đã xác thực SHA-256)</h3>
+                    <h3 class="font-bold text-amber-900 text-sm sm:text-base">Chế độ Quản trị Giáo viên (Đã xác thực bảo mật)</h3>
                     <p class="text-xs sm:text-sm text-amber-800 mt-0.5">
                         Thầy/Cô có thể nhấn nút <strong>"Chỉnh sửa"</strong> tại bất kỳ câu hỏi nào để cập nhật nội dung, công thức LaTeX, gợi ý hoặc đáp án. Dữ liệu tự động lưu trên trình duyệt.
                     </p>
@@ -283,15 +283,12 @@
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm">
                 </div>
 
-                <!-- Security Hash Info Box -->
-                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-500">
-                    <div class="flex items-center gap-1.5 font-semibold text-slate-700 mb-1">
+                <!-- Security Info Box -->
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-600">
+                    <div class="flex items-center gap-1.5 font-semibold text-slate-700">
                         <i data-lucide="shield" class="w-3.5 h-3.5 text-emerald-600"></i>
-                        Bảo mật băm mật khẩu (SHA-256):
+                        <span>Mật khẩu liên hệ Giáo viên bạn nhé!</span>
                     </div>
-                    <p class="font-mono text-[11px] break-all text-slate-400" id="hashPreview">
-                        Hash lưu trữ: 8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918
-                    </p>
                 </div>
 
                 <div id="loginError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 p-2.5 rounded-lg border border-rose-200">
@@ -427,7 +424,6 @@
         }
 
         function spawnClickVisualEffect(x, y, isInteractive) {
-            // Vòng gợn sóng ánh sáng
             const ripple = document.createElement('span');
             ripple.className = 'click-ripple';
             ripple.style.left = x + 'px';
@@ -441,7 +437,6 @@
             document.body.appendChild(ripple);
             setTimeout(() => ripple.remove(), 560);
 
-            // Các hạt sáng li ti bung tỏa khi nhấn vào nút/đáp án
             if (isInteractive) {
                 const colors = ['#38bdf8', '#34d399', '#fbbf24', '#818cf8'];
                 for (let i = 0; i < 6; i++) {
@@ -488,11 +483,11 @@
          * ============================================================================
          * 1. BẢO MẬT MẬT KHẨU ADMIN BẰNG THUẬT TOÁN BĂM SHA-256 (WEB CRYPTO API)
          * ============================================================================
-         * Mật khẩu gốc "admin" không bao giờ được lưu dưới dạng văn bản thuần (plaintext).
-         * Chỉ lưu chuỗi băm SHA-256: 8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918
+         * Mật khẩu gốc không bao giờ được lưu dưới dạng văn bản thuần (plaintext).
+         * Chỉ lưu chuỗi băm SHA-256 của mật khẩu mới.
          */
         const ADMIN_USERNAME = "admin";
-        const ADMIN_PASSWORD_SHA256 = "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918";
+        const ADMIN_PASSWORD_SHA256 = "f811036b9d8b7d42989e8e9d63f1e981d7d74f824912921e0a7e4a5202e23e57";
 
         async function sha256(message) {
             const msgBuffer = new TextEncoder().encode(message);
@@ -526,7 +521,6 @@
                         <text x="28" y="116" font-size="13" font-weight="bold" fill="#334155">Môi trường 1: Không khí (n₁ ≈ 1)</text>
                         <text x="28" y="145" font-size="13" font-weight="bold" fill="#0369a1">Môi trường 2: Nước (n₂)</text>
                         <text x="385" y="118" font-size="13" font-weight="bold" fill="#0284c7">P</text>
-                        <text x="25" y="120" font-size="13" font-weight="bold" fill="#0284c7"></text>
                         
                         <!-- Normal Line NN' -->
                         <line x1="210" y1="20" x2="210" y2="230" stroke="#475569" stroke-width="1.8" stroke-dasharray="6,4" />
@@ -535,7 +529,7 @@
                         <text x="195" y="120" font-size="14" font-weight="bold" fill="#0f172a">I</text>
 
                         <!-- Incident Ray SI -->
-                        <line x1="100" y1="30" x2="210" y2="125" stroke="#dc2626" stroke-width="3" marker-mid="url(#arrowRed)" />
+                        <line x1="100" y1="30" x2="210" y2="125" stroke="#dc2626" stroke-width="3" />
                         <line x1="100" y1="30" x2="155" y2="77.5" stroke="#dc2626" stroke-width="3" marker-end="url(#arrowRed)" />
                         <text x="85" y="28" font-size="14" font-weight="bold" fill="#dc2626">S</text>
 
@@ -1425,8 +1419,6 @@
         let isAdmin = false;
         let editingQuestionId = null;
 
-        // Lưu trạng thái bài làm của học sinh theo ID câu hỏi
-        // Cấu trúc: { [qId]: { answer: ..., checked: boolean, showHint: boolean, showSample: boolean } }
         let studentState = {};
 
         function saveQuizDataToStorage() {
@@ -1471,15 +1463,16 @@
             const password = document.getElementById('adminPassword').value;
 
             const hashedInput = await sha256(password);
-            document.getElementById('hashPreview').textContent = "SHA-256 đang kiểm tra: " + hashedInput;
 
             if (username === ADMIN_USERNAME && hashedInput === ADMIN_PASSWORD_SHA256) {
                 isAdmin = true;
                 closeLoginModal();
                 updateRoleUI();
                 renderQuestions();
+                playGentleClickSound('success');
                 showToast("Đăng nhập quyền Giáo viên (Admin) thành công!");
             } else {
+                playGentleClickSound('error');
                 document.getElementById('loginError').classList.remove('hidden');
             }
         }
@@ -1620,7 +1613,6 @@
             let currentSectionHeader = '';
 
             filteredQuestions.forEach(q => {
-                // In tiêu đề phần lớn nếu chuyển sang phần mới
                 if (q.section !== currentSectionHeader) {
                     currentSectionHeader = q.section;
                     const secObj = subjectObj.sections.find(s => s.id === q.section);
@@ -1653,7 +1645,6 @@
             };
             const badge = typeBadges[q.type];
 
-            // Admin Edit Button
             const adminEditBtn = isAdmin ? `
                 <button onclick="openEditModal('${q.id}')"
                     class="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs border border-amber-300 transition cursor-pointer">
@@ -1662,10 +1653,8 @@
                 </button>
             ` : '';
 
-            // SVG Illustration if present
             const svgHtml = (q.svg && SVG_DIAGRAMS[q.svg]) ? SVG_DIAGRAMS[q.svg] : '';
 
-            // Body depending on question type
             let bodyHtml = '';
 
             if (q.type === 'mcq') {
@@ -1717,7 +1706,7 @@
                             <tbody class="divide-y divide-slate-200 text-sm">
                 `;
                 q.statements.forEach(stmt => {
-                    const val = userAnsObj[stmt.id]; // true, false, or undefined
+                    const val = userAnsObj[stmt.id];
                     let rowBg = "bg-white";
                     let resultCell = "";
 
@@ -1793,10 +1782,18 @@
                 `;
             }
 
-            // Action Buttons Footer for Each Question
+            // Nút kiểm tra chỉ hiển thị với Đúng/Sai, Trả lời ngắn và Tự luận (Trắc nghiệm 4 lựa chọn phản hồi tức thì khi chọn A/B/C/D)
             const checkBtnLabel = q.type === 'essay'
                 ? (st.checked ? 'Ẩn hướng dẫn giải' : 'Xem đáp án & Đối chiếu bài làm')
                 : (st.checked ? 'Đã kiểm tra' : 'Kiểm tra đáp án');
+
+            const checkButtonHtml = q.type === 'mcq' ? '' : `
+                <button onclick="checkSingleQuestion('${q.id}')"
+                    class="px-4 py-1.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm flex items-center gap-1.5 transition cursor-pointer">
+                    <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
+                    ${checkBtnLabel}
+                </button>
+            `;
 
             return `
                 <article id="card-${q.id}" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow fade-in">
@@ -1833,11 +1830,7 @@
                                 ${st.showHint ? 'Ẩn gợi ý' : 'Gợi ý tư duy'}
                             </button>
 
-                            <button onclick="checkSingleQuestion('${q.id}')"
-                                class="px-4 py-1.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm flex items-center gap-1.5 transition cursor-pointer">
-                                <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
-                                ${checkBtnLabel}
-                            </button>
+                            ${checkButtonHtml}
                         </div>
 
                         ${st.checked ? `
@@ -1879,8 +1872,13 @@
          */
         function selectMcqOption(qId, optionIdx) {
             const st = getQuestionState(qId);
-            if (st.checked) return; // Yêu cầu bấm "Làm lại" nếu muốn đổi sau khi đã chấm
+            if (st.checked) return; // Yêu cầu bấm "Làm lại" nếu muốn chọn lại sau khi đã chấm
+            const q = quizData[currentSubject].questions.find(item => item.id === qId);
             st.answer = optionIdx;
+            st.checked = true;
+            if (q) {
+                playGentleClickSound(optionIdx === q.correct ? 'success' : 'error');
+            }
             renderQuestions();
         }
 
@@ -1940,7 +1938,6 @@
                 return;
             }
 
-            // Phát âm thanh chúc mừng nếu trả lời đúng, âm trầm nhẹ nếu sai
             let isCorrect = false;
             if (q.type === 'mcq') {
                 isCorrect = (st.answer === q.correct);
@@ -2001,6 +1998,7 @@
                 }
             });
 
+            playGentleClickSound('success');
             renderQuestions();
             showToast(`Đã chấm xong! Đúng trọn vẹn ${correctCount}/${mcqAndShortTotal} câu trắc nghiệm & trả lời ngắn.`);
         }
@@ -2120,6 +2118,7 @@
             saveQuizDataToStorage();
             closeEditModal();
             renderQuestions();
+            playGentleClickSound('success');
             showToast("Đã cập nhật nội dung câu hỏi và đáp án thành công!");
         }
 
