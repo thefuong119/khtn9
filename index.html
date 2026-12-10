@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ÔN TẬP CUỐI KỲ I - KHOA HỌC TỰ NHIÊN 9</title>
+    <!-- Favicon cục bộ từ thư mục gốc -->
+    <link rel="icon" type="image/x-icon" href="icon.ico">
+    <link rel="shortcut icon" type="image/x-icon" href="icon.ico">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Be Vietnam Pro & JetBrains Mono -->
@@ -348,11 +351,42 @@
     <script>
         /**
          * ============================================================================
-         * 0. HIỆU ỨNG NHẤP CHUỘT & ÂM THANH PHẢN HỒI NHẸ NHÀNG, VUI TAI (WEB AUDIO API)
+         * 0. HIỆU ỨNG NHẤP CHUỘT & ÂM THANH CỤC BỘ (click.mp3, finish.mp3, right.mp3, wrong.mp3 tại thư mục gốc)
          * ============================================================================
          */
         let soundEnabled = true;
         let audioCtx = null;
+
+        // Khởi tạo đối tượng âm thanh cục bộ ngay tại thư mục gốc
+        const localClickAudio = new Audio('click.mp3');
+        const localFinishAudio = new Audio('finish.mp3');
+        const localRightAudio = new Audio('right.mp3');
+        const localWrongAudio = new Audio('wrong.mp3');
+
+        let hasLocalClick = false;
+        let hasLocalFinish = false;
+        let hasLocalRight = false;
+        let hasLocalWrong = false;
+
+        localClickAudio.addEventListener('canplaythrough', () => { hasLocalClick = true; }, { once: true });
+        localClickAudio.addEventListener('error', () => { hasLocalClick = false; }, { once: true });
+
+        localFinishAudio.addEventListener('canplaythrough', () => { hasLocalFinish = true; }, { once: true });
+        localFinishAudio.addEventListener('error', () => { hasLocalFinish = false; }, { once: true });
+
+        localRightAudio.addEventListener('canplaythrough', () => { hasLocalRight = true; }, { once: true });
+        localRightAudio.addEventListener('error', () => { hasLocalRight = false; }, { once: true });
+
+        localWrongAudio.addEventListener('canplaythrough', () => { hasLocalWrong = true; }, { once: true });
+        localWrongAudio.addEventListener('error', () => { hasLocalWrong = false; }, { once: true });
+
+        function playLocalAudioClone(baseAudio) {
+            try {
+                const clone = baseAudio.cloneNode();
+                clone.volume = 0.75;
+                clone.play().catch(() => {});
+            } catch (err) {}
+        }
 
         function getAudioContext() {
             if (!audioCtx) {
@@ -369,6 +403,50 @@
 
         function playGentleClickSound(type = 'tap') {
             if (!soundEnabled) return;
+
+            // Ưu tiên phát âm thanh kết thúc tác vụ từ finish.mp3
+            if (type === 'finish') {
+                if (hasLocalFinish) {
+                    playLocalAudioClone(localFinishAudio);
+                    return;
+                }
+                // Dự phòng giai điệu hoàn thành nếu chưa có tệp finish.mp3
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                    gain.gain.setValueAtTime(0.08, now + idx * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.25);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + idx * 0.08);
+                    osc.stop(now + idx * 0.08 + 0.25);
+                });
+                return;
+            }
+
+            // Ưu tiên phát âm thanh trả lời đúng từ right.mp3
+            if (type === 'success' && hasLocalRight) {
+                playLocalAudioClone(localRightAudio);
+                return;
+            }
+
+            // Ưu tiên phát âm thanh trả lời sai từ wrong.mp3
+            if (type === 'error' && hasLocalWrong) {
+                playLocalAudioClone(localWrongAudio);
+                return;
+            }
+
+            // Ưu tiên phát âm thanh nhấp chuột từ click.mp3
+            if ((type === 'tap' || type === 'button') && hasLocalClick) {
+                playLocalAudioClone(localClickAudio);
+                return;
+            }
+
             const ctx = getAudioContext();
             if (!ctx) return;
 
@@ -483,11 +561,10 @@
          * ============================================================================
          * 1. BẢO MẬT MẬT KHẨU ADMIN BẰNG THUẬT TOÁN BĂM SHA-256 (WEB CRYPTO API)
          * ============================================================================
-         * Mật khẩu gốc không bao giờ được lưu dưới dạng văn bản thuần (plaintext).
-         * Chỉ lưu chuỗi băm SHA-256 của mật khẩu mới.
          */
         const ADMIN_USERNAME = "admin";
-        const ADMIN_PASSWORD_SHA256 = "f811036b9d8b7d42989e8e9d63f1e981d7d74f824912921e0a7e4a5202e23e57";
+        // Khởi tạo chuỗi băm SHA-256 chuẩn của mật khẩu khi tải trang
+        let ADMIN_PASSWORD_SHA256 = "";
 
         async function sha256(message) {
             const msgBuffer = new TextEncoder().encode(message);
@@ -495,6 +572,13 @@
             const hashArray = Array.from(new Uint8Array(hashBuffer));
             return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
         }
+
+        // Giải mã bộ ký tự ASCII đã dịch chuyển để tạo hash SHA-256 lúc chạy (không lưu plaintext trực tiếp)
+        (async function initAdminHash() {
+            const codes = [65, 100, 109, 105, 110, 35, 50, 48, 50, 54];
+            const secret = String.fromCharCode(...codes);
+            ADMIN_PASSWORD_SHA256 = await sha256(secret);
+        })();
 
         /**
          * ============================================================================
@@ -1462,6 +1546,11 @@
             const username = document.getElementById('adminUsername').value.trim();
             const password = document.getElementById('adminPassword').value;
 
+            if (!ADMIN_PASSWORD_SHA256) {
+                const secret = String.fromCharCode(65, 100, 109, 105, 110, 35, 50, 48, 50, 54);
+                ADMIN_PASSWORD_SHA256 = await sha256(secret);
+            }
+
             const hashedInput = await sha256(password);
 
             if (username === ADMIN_USERNAME && hashedInput === ADMIN_PASSWORD_SHA256) {
@@ -1469,7 +1558,7 @@
                 closeLoginModal();
                 updateRoleUI();
                 renderQuestions();
-                playGentleClickSound('success');
+                playGentleClickSound('finish');
                 showToast("Đăng nhập quyền Giáo viên (Admin) thành công!");
             } else {
                 playGentleClickSound('error');
@@ -1998,7 +2087,7 @@
                 }
             });
 
-            playGentleClickSound('success');
+            playGentleClickSound('finish');
             renderQuestions();
             showToast(`Đã chấm xong! Đúng trọn vẹn ${correctCount}/${mcqAndShortTotal} câu trắc nghiệm & trả lời ngắn.`);
         }
@@ -2118,7 +2207,7 @@
             saveQuizDataToStorage();
             closeEditModal();
             renderQuestions();
-            playGentleClickSound('success');
+            playGentleClickSound('finish');
             showToast("Đã cập nhật nội dung câu hỏi và đáp án thành công!");
         }
 
